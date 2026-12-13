@@ -206,6 +206,15 @@ https://py473.github.io/cysuo-quota/marketplace/index.json
 
 索引文件是 `marketplace/index.json`（format 1，`source.type = git` + 40 位 commit），由 `npm run market` 生成。发版流程见 [docs/PUBLISHING.md](docs/PUBLISHING.md)。
 
+## 分支模型
+
+| 分支 | 用途 |
+|:--|:--|
+| `main` | 正式主干，受保护：只能经 Pull Request 合入，且必须通过 `verify` 检查 |
+| `dev` | 日常开发分支，直接提交推送；功能完成后开 PR 到 `main` |
+
+安装、自动更新与市场索引都以 `main` 为准；维护者流程见 [docs/PUBLISHING.md](docs/PUBLISHING.md)。
+
 ## 已知边界
 
 - 余额依赖网页会话 Cookie：换密码或退出登录会失效，需重新粘贴
