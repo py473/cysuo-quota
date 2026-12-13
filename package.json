@@ -1,7 +1,7 @@
 {
   "name": "cysuo-quota",
   "version": "1.1.0",
-  "description": "DSH 插件：左侧栏登录账号上方实时显示词元所（cysuo.com）余额，并按北京时间标注高峰/低谷时段",
+  "description": "DSH 插件：在左侧栏登录账号上方显示词元所（cysuo.com）余额，并按北京时间标注高峰 / 低谷时段",
   "license": "MIT",
   "author": "cysuo-quota contributors",
   "type": "module",

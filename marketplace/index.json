@@ -6,7 +6,7 @@
   },
   "description": {
     "en": "Balance of the cysuo.com API account and the current Beijing-time peak window, rendered above the account row in the DSH sidebar.",
-    "zh": "在 DSH 侧栏登录账号上方显示词元所 API 账户余额，并标注北京时间的当前时段。"
+    "zh": "DSH 插件：在左侧栏登录账号上方显示词元所（cysuo.com）余额，并按北京时间标注高峰 / 低谷时段"
   },
   "metadata": {
     "categories": {},
@@ -22,7 +22,7 @@
       },
       "description": {
         "en": "Balance of the cysuo.com API account and the current Beijing-time peak window, rendered above the account row in the DSH sidebar.",
-        "zh": "在 DSH 侧栏登录账号上方显示词元所 API 账户余额，并标注北京时间的当前时段。"
+        "zh": "DSH 插件：在左侧栏登录账号上方显示词元所（cysuo.com）余额，并按北京时间标注高峰 / 低谷时段"
       },
       "icon": "../icon.svg",
       "author": "cysuo-quota contributors",
@@ -48,11 +48,11 @@
       "versions": [
         {
           "version": "1.1.0",
-          "publishTimestamp": 1797138371,
+          "publishTimestamp": 1797138973,
           "source": {
             "type": "git",
             "url": "https://github.com/py473/cysuo-quota",
-            "commit": "813795b9445e09bf05d6dc36a5937430415aff7b"
+            "commit": "0a458d005c7e32ec97759d3a60a957132fe72a0a"
           },
           "engines": {
             "dsh": ">=0.2.1 <0.3.0-0"

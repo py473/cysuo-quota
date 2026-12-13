@@ -30,7 +30,7 @@ async function main() {
   const title = { en: 'Cysuo Quota', zh: '词元所额度' }
   const description = {
     en: 'Balance of the cysuo.com API account and the current Beijing-time peak window, rendered above the account row in the DSH sidebar.',
-    zh: '在 DSH 侧栏登录账号上方显示词元所 API 账户余额，并标注北京时间的当前时段。',
+    zh: pkg.description ?? '在 DSH 侧栏登录账号上方显示词元所 API 账户余额，并标注北京时间的当前时段。',
   }
 
   const index = {
