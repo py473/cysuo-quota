@@ -57,12 +57,7 @@
     "verify": "node scripts/verify.mjs && node scripts/verify-client.mjs",
     "probe": "node scripts/probe-strip.mjs",
     "market": "node scripts/make-market-index.mjs",
-    "gate": "pnpm run build && pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run verify && pnpm run probe"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild"
-    ]
+    "gate": "node scripts/build.mjs && tsc --noEmit -p tsconfig.json && eslint src scripts eslint-rules eslint.config.mjs --max-warnings=0 --no-inline-config && node --test tests/period.test.ts tests/timezone.test.mjs tests/model.test.ts tests/render.test.ts && node scripts/verify.mjs && node scripts/verify-client.mjs && node scripts/probe-strip.mjs"
   },
   "dsh": {
     "manifestVersion": 1,
@@ -83,10 +78,10 @@
     }
   },
   "devDependencies": {
-    "@types/node": "^26.6.12",
-    "esbuild": "^0.28.2",
-    "eslint": "^10.17.0",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.75.0"
+    "@types/node": "26.6.12",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0"
   }
 }

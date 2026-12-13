@@ -137,14 +137,14 @@ src/
 | **源码零注释** | 自研 ESLint 规则 `eslint-rules/no-comments.cjs`（`sourceCode.getAllComments()` 全量报错）+ `--no-inline-config` + `--max-warnings=0`；`// @ts-ignore`、`eslint-disable` 一并失效；类型靠 TypeScript 语法，不用 JSDoc |
 | **严格类型** | `strict`、`noUncheckedIndexedAccess`、`exactOptionalPropertyTypes`、`noPropertyAccessFromIndexSignature`、`noImplicitReturns`、`useUnknownInCatchVariables`；禁 `any`、非空断言、`as` 断言（端口边界除外） |
 | **架构约束** | `core` 不许 import `data/ui/entry`、`node:*`、`react`；`data` 不许 import `ui/entry`、`react`；`ui` 不许调 `fetch`/`setInterval`/`setTimeout`；`new Date()` 无参与 `Date.now()` 全局禁用，时间只走 clock 端口 |
-| **以测试为核心** | 25 条单测 + 30 项宿主自检 + 16 项客户端自检 + 真实 Chromium 渲染探针 |
+| **以测试为核心** | 26 条单测 + 30 项宿主自检 + 16 项客户端自检 + 真实 Chromium 渲染探针 |
 
 ```powershell
-pnpm install
-pnpm run gate
+npm install
+npm run gate
 ```
 
-`gate` = build → typecheck → lint → unit → host verify → client verify → browser probe。
+`gate` = build → typecheck → lint → unit → host verify → client verify → browser probe（脚本内全部是原生命令）。
 
 | 自检 | 内容 |
 |:--|:--|
@@ -172,13 +172,15 @@ cysuo-quota/
 │   ├── verify.mjs           宿主半自检
 │   ├── verify-client.mjs    客户端半契约自检
 │   ├── probe-strip.mjs      真实 Chromium 渲染探针
-│   └── make-market-index.mjs 生成插件市场索引
+│   ├── make-market-index.mjs 生成插件市场索引
+│   └── set-owner.mjs        替换 package.json / README 里的仓库所有者占位
 ├── eslint-rules/            自研规则
 ├── eslint.config.mjs        严格规则集
 ├── tsconfig.json            严格类型配置
 ├── marketplace/index.json   插件市场索引（Git 源）
 ├── docs/screenshots/        渲染截图（探针生成）
 ├── docs/PUBLISHING.md       发版与市场索引流程
+├── package-lock.json        依赖锁定（npm）
 ├── cordis.patch.yml         组合包插入补丁
 ├── locale/                  zh / en 元数据
 └── package.json             插件清单
@@ -202,7 +204,7 @@ https://py473.github.io/cysuo-quota/marketplace/index.json
       - https://py473.github.io/cysuo-quota/marketplace/index.json
 ```
 
-索引文件是 `marketplace/index.json`（format 1，`source.type = git` + 40 位 commit），由 `pnpm run market` 生成。发版流程见 [docs/PUBLISHING.md](docs/PUBLISHING.md)。
+索引文件是 `marketplace/index.json`（format 1，`source.type = git` + 40 位 commit），由 `npm run market` 生成。发版流程见 [docs/PUBLISHING.md](docs/PUBLISHING.md)。
 
 ## 已知边界
 

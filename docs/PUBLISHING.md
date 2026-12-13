@@ -7,8 +7,8 @@
 本仓库已发布在 GitHub，`main` 分支包含完整源码、构建产物与 CI。克隆后：
 
 ```powershell
-pnpm install
-pnpm run gate
+npm install
+npm run gate
 ```
 
 `gate` = build → typecheck → lint → unit → host verify → client verify → browser probe，任何一步红就不该合并。
@@ -26,15 +26,15 @@ git push -u origin main
 ```
 
 - `set-owner.mjs` 把 `package.json` / `README.md` / `marketplace/index.json` 里的 `YOUR-GITHUB-USER` 一次性换掉；`--dry-run` 可预览。
-- `node scripts/build.mjs` 必须在提交前跑过，否则 CI 的 `artifacts-are-committed` 步骤会红。
+- `npm run build` 必须在提交前跑过，否则 CI 的 `artifacts-are-committed` 步骤会红。
 
 ## 发版流程
 
 ```powershell
 node -e "const p=require('./package.json'); p.version='1.2.0'; p.dsh.version='1.2.0'; require('fs').writeFileSync('package.json', JSON.stringify(p,null,2)+'\n')"
 
-pnpm run build
-pnpm run gate
+npm run build
+npm run gate
 
 git add -A
 git commit -m "release: 1.2.0"
@@ -44,7 +44,7 @@ git push
 ## 市场索引
 
 ```powershell
-pnpm run market
+npm run market
 git add marketplace/index.json
 git commit -m "chore: publish market index"
 git push
@@ -88,4 +88,4 @@ git push
 - `$DSH_HOME/cysuo-quota.state.json`（会话 Cookie）必须在 `.gitignore` 里
 - 不提交本机绝对路径、用户名、账户状态、真实 Cookie 长度
 - 截图只用合成页面（`scripts/probe-strip.mjs` 生成），不截用户真实界面
-- `pnpm-lock.yaml` 可以提交；`node_modules/` 不行
+- `package-lock.json` 可以提交；`node_modules/` 不行

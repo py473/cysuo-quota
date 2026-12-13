@@ -14,10 +14,6 @@ export function useClock(clock: Clock): void {
   globalThis.__cysuoClock__ = clock
 }
 
-export function clearClock(): void {
-  globalThis.__cysuoClock__ = undefined
-}
-
 export const systemClock: Clock = {
   now: () => (globalThis.__cysuoClock__ ?? fallback).now(),
 }

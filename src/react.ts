@@ -1,5 +1,3 @@
-export type Style = Record<string, string | number>
-
 export type Props = {
   readonly [key: string]: unknown
 }
@@ -10,8 +8,6 @@ export type ElementNode = {
 }
 
 export type Child = ElementNode | string | number | boolean | null | undefined | readonly Child[]
-
-export type Component<P extends Props = Props> = (props: P) => Child
 
 export type SetState<T> = (next: T | ((previous: T) => T)) => void
 
@@ -43,6 +39,3 @@ export function requireReact(hostRequire: HostRequire): ReactApi {
   return loaded
 }
 
-export function isElement(value: Child): value is ElementNode {
-  return typeof value === 'object' && value !== null && 'type' in value && 'props' in value
-}
