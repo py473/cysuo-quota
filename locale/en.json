@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Cysuo Quota",
+    "description": "Adds a left-sidebar entry with a live view of the remaining credit on your cysuo.com (词元所) API account. The host half proxies the balance endpoint; session credentials stay on this machine."
+  }
+}

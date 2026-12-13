@@ -1,0 +1,60 @@
+name: gate
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: install
+        run: npm install --no-audit --no-fund
+
+      - name: build
+        run: node scripts/build.mjs
+
+      - name: artifacts-are-committed
+        run: git diff --exit-code -- client.js index.js
+
+      - name: typecheck
+        run: npx tsc --noEmit -p tsconfig.json
+
+      - name: lint
+        run: npx eslint src scripts eslint-rules eslint.config.mjs --max-warnings=0 --no-inline-config
+
+      - name: unit-tests
+        run: node --test tests/period.test.ts tests/timezone.test.mjs tests/model.test.ts tests/render.test.ts
+
+      - name: host-verify
+        run: node scripts/verify.mjs
+
+      - name: client-verify
+        run: node scripts/verify-client.mjs
+
+      - name: browser-probe
+        run: node scripts/probe-strip.mjs
+
+      - name: upload-evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strip-evidence
+          path: docs/plans/evidence
+          if-no-files-found: ignore

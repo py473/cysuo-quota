@@ -1,0 +1,91 @@
+# 发布与维护
+
+本文件写给维护者，不属于插件使用文档。
+
+## 仓库现状
+
+本仓库已发布在 GitHub，`main` 分支包含完整源码、构建产物与 CI。克隆后：
+
+```powershell
+pnpm install
+pnpm run gate
+```
+
+`gate` = build → typecheck → lint → unit → host verify → client verify → browser probe，任何一步红就不该合并。
+
+## 首次发布到自己的仓库
+
+```powershell
+node scripts/set-owner.mjs <your-github-user>
+
+git add -A
+git commit -m "chore: set repository owner"
+
+git remote add origin https://github.com/<your-github-user>/cysuo-quota.git
+git push -u origin main
+```
+
+- `set-owner.mjs` 把 `package.json` / `README.md` / `marketplace/index.json` 里的 `YOUR-GITHUB-USER` 一次性换掉；`--dry-run` 可预览。
+- `node scripts/build.mjs` 必须在提交前跑过，否则 CI 的 `artifacts-are-committed` 步骤会红。
+
+## 发版流程
+
+```powershell
+node -e "const p=require('./package.json'); p.version='1.2.0'; p.dsh.version='1.2.0'; require('fs').writeFileSync('package.json', JSON.stringify(p,null,2)+'\n')"
+
+pnpm run build
+pnpm run gate
+
+git add -A
+git commit -m "release: 1.2.0"
+git push
+```
+
+## 市场索引
+
+```powershell
+pnpm run market
+git add marketplace/index.json
+git commit -m "chore: publish market index"
+git push
+```
+
+`make-market-index.mjs` 读 `git remote get-url origin` 与 `HEAD`，生成 `marketplace/index.json`（format 1，`source.type = git` + 40 位 commit）。每次发版后重跑一次，刷新 commit 与版本号。
+
+索引托管两种方式：
+
+1. GitHub Pages —— 仓库 Settings → Pages 选 `main` + `/`，索引地址是 `https://<owner>.github.io/cysuo-quota/marketplace/index.json`
+2. raw 直链 —— `https://raw.githubusercontent.com/<owner>/cysuo-quota/main/marketplace/index.json`
+
+把该 URL 加进 profile 的 `cordis.patch.yml`：
+
+```yaml
+- id: plugin-market
+  name: "@deepseek-ai/dsh-plugin-market"
+  config:
+    indexes:
+      - https://<owner>.github.io/cysuo-quota/marketplace/index.json
+```
+
+## CI
+
+`.github/workflows/gate.yml` 在每次 push / PR 上跑：
+
+1. `npm install`
+2. `node scripts/build.mjs`
+3. `git diff --exit-code -- client.js index.js`（产物必须与源码同步）
+4. `tsc --noEmit`
+5. `eslint src scripts eslint-rules eslint.config.mjs --max-warnings=0 --no-inline-config`
+6. 四个测试文件
+7. `verify.mjs` / `verify-client.mjs`
+8. `probe-strip.mjs`（真实 Chromium）
+9. 上传 `docs/screenshots/` 作为 artifact
+
+## 安全与隐私清单
+
+发布前自查，避免把本机状态带进仓库：
+
+- `$DSH_HOME/cysuo-quota.state.json`（会话 Cookie）必须在 `.gitignore` 里
+- 不提交本机绝对路径、用户名、账户状态、真实 Cookie 长度
+- 截图只用合成页面（`scripts/probe-strip.mjs` 生成），不截用户真实界面
+- `pnpm-lock.yaml` 可以提交；`node_modules/` 不行

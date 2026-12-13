@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Cysuo Quota",
+    "zh": "词元所额度"
+  },
+  "description": {
+    "en": "Balance of the cysuo.com API account and the current Beijing-time peak window, rendered above the account row in the DSH sidebar.",
+    "zh": "在 DSH 侧栏登录账号上方显示词元所 API 账户余额，并标注北京时间的当前时段。"
+  },
+  "metadata": {
+    "categories": {},
+    "labels": {},
+    "sortKeys": {}
+  },
+  "plugins": [
+    {
+      "name": "cysuo-quota",
+      "title": {
+        "en": "Cysuo Quota",
+        "zh": "词元所额度"
+      },
+      "description": {
+        "en": "Balance of the cysuo.com API account and the current Beijing-time peak window, rendered above the account row in the DSH sidebar.",
+        "zh": "在 DSH 侧栏登录账号上方显示词元所 API 账户余额，并标注北京时间的当前时段。"
+      },
+      "icon": "../icon.svg",
+      "author": "cysuo-quota contributors",
+      "homepage": "https://github.com/py473/cysuo-quota#readme",
+      "repository": {
+        "url": "https://github.com/py473/cysuo-quota"
+      },
+      "metadata": {
+        "keywords": [
+          "dsh",
+          "dsh-plugin",
+          "deepseek-harness",
+          "cysuo",
+          "quota",
+          "balance",
+          "sidebar",
+          "time-window",
+          "beijing-time"
+        ],
+        "labels": [],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "1.1.0",
+          "publishTimestamp": 1797136571,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/py473/cysuo-quota",
+            "commit": "5dc3125f6f54f4f86a6b02fb1f93850127c4cab5"
+          },
+          "engines": {
+            "dsh": ">=0.2.1 <0.3.0-0"
+          }
+        }
+      ]
+    }
+  ]
+}

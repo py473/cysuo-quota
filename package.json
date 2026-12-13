@@ -1,0 +1,92 @@
+{
+  "name": "cysuo-quota",
+  "version": "1.1.0",
+  "description": "DSH 插件：左侧栏登录账号上方实时显示词元所（cysuo.com）余额，并按北京时间标注高峰/低谷时段",
+  "license": "MIT",
+  "author": "cysuo-quota contributors",
+  "type": "module",
+  "homepage": "https://github.com/py473/cysuo-quota#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/py473/cysuo-quota.git"
+  },
+  "bugs": {
+    "url": "https://github.com/py473/cysuo-quota/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "cysuo",
+    "quota",
+    "balance",
+    "sidebar",
+    "time-window",
+    "beijing-time"
+  ],
+  "icon": "./icon.svg",
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.2.1 <0.3.0-0"
+  },
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./client.js": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./icon.svg": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale/*.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "check": "node --check index.js && node --check client.js",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src scripts eslint-rules eslint.config.mjs --max-warnings=0 --no-inline-config",
+    "test": "node --test tests/period.test.ts tests/timezone.test.mjs tests/model.test.ts tests/render.test.ts",
+    "verify": "node scripts/verify.mjs && node scripts/verify-client.mjs",
+    "probe": "node scripts/probe-strip.mjs",
+    "market": "node scripts/make-market-index.mjs",
+    "gate": "pnpm run build && pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run verify && pnpm run probe"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "id": "cysuo-quota",
+    "name": "词元所额度",
+    "version": "1.1.0",
+    "permissions": "宿主侧代理请求 www.cysuo.com 余额接口；凭据仅保存在本机 DSH_HOME",
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}
