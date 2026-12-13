@@ -56,5 +56,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: strip-evidence
-          path: docs/plans/evidence
+          path: docs/screenshots
           if-no-files-found: ignore

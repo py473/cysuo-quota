@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, '..')
-const EVIDENCE = path.join(ROOT, 'docs', 'plans', 'evidence')
+const EVIDENCE = path.join(ROOT, 'docs', 'screenshots')
 const PORT = Number(process.env['PROBE_PORT'] ?? 9433)
 
 const CHROME_CANDIDATES = [
