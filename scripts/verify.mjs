@@ -90,14 +90,34 @@ const fakeCtx = {
 
 plugin.apply(fakeCtx)
 
-check('注册一条 prefix 路由且路径正确', () => {
-  assert.equal(routes.length, 1)
-  assert.equal(routes[0].kind, 'prefix')
-  assert.equal(routes[0].path, '/plugins/cysuo-quota')
-  assert.equal(typeof routes[0].handler, 'function')
+const prefixRoute = routes.find((route) => route.kind === 'prefix')
+const legacyRoute = routes.find((route) => route.kind === 'exact')
+
+check('API 走独立 prefix，不占用 core 的 /plugins/<pkg> 客户端产物路径', () => {
+  assert.equal(routes.length, 2, '应注册 prefix + 兼容 exact 两条路由')
+  assert.ok(prefixRoute, '缺少 prefix 路由')
+  assert.equal(prefixRoute.path, '/cysuo-quota')
+  assert.ok(!prefixRoute.path.startsWith('/plugins/'), `prefix 会遮蔽客户端产物：${prefixRoute.path}`)
+  assert.equal(typeof prefixRoute.handler, 'function')
+  assert.equal(prefixRoute.auth, 'anonymous')
 })
 
-const handler = routes[0].handler
+check('保留书签兼容路由，且是 exact（不遮蔽同包其他路径）', () => {
+  assert.ok(legacyRoute, '缺少书签兼容路由')
+  assert.equal(legacyRoute.path, '/plugins/cysuo-quota/api/ingest')
+  assert.equal(legacyRoute.auth, 'anonymous')
+  assert.equal(typeof legacyRoute.handler, 'function')
+})
+
+const handler = (req, res) => {
+  const pathname = new URL(req.url ?? '/', 'http://localhost').pathname
+  if (pathname === legacyRoute.path) return legacyRoute.handler(req, res)
+  if (pathname === prefixRoute.path || pathname.startsWith(`${prefixRoute.path}/`)) {
+    return prefixRoute.handler(req, res)
+  }
+  res.writeHead(404)
+  res.end()
+}
 const app = createServer((req, res) => {
   const fail = (error) => {
     res.writeHead(500)
@@ -111,7 +131,9 @@ const app = createServer((req, res) => {
   }
 })
 await new Promise((resolve) => app.listen(0, '127.0.0.1', resolve))
-const base = `http://127.0.0.1:${app.address().port}/plugins/cysuo-quota`
+const origin = `http://127.0.0.1:${app.address().port}`
+const base = `${origin}/cysuo-quota`
+const legacyBase = `${origin}/plugins/cysuo-quota`
 
 async function get(pathname) {
   const res = await fetch(base + pathname)
@@ -307,7 +329,7 @@ check('清空 Cookie 的调用同样不丢 csrf', () => {
 await post('/api/config', { cookie: COOKIE })
 
 async function ingest(query) {
-  const res = await fetch(base + '/api/ingest' + query)
+  const res = await fetch(legacyBase + '/api/ingest' + query)
   return { status: res.status, html: await res.text() }
 }
 
@@ -340,6 +362,25 @@ check('ingest 成功时回执含金额', () => {
   assert.equal(ingestOk.status, 200)
   assert.ok(ingestOk.html.includes('已同步'))
   assert.ok(ingestOk.html.includes('66.88'))
+})
+
+const legacyPost = await fetch(`${legacyBase}/api/ingest`, {
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: '{}',
+})
+check('书签兼容路由只接受 GET', () => {
+  assert.equal(legacyPost.status, 404)
+})
+
+const legacyState = await fetch(`${legacyBase}/api/state`)
+check('旧 /plugins/<pkg>/api/state 不再由插件接管，让位给客户端产物', () => {
+  assert.equal(legacyState.status, 404)
+})
+
+const prefixIngest = await fetch(`${base}/api/ingest?d=${goodPayload}`)
+check('新 prefix 下 ingest 同样可用', () => {
+  assert.equal(prefixIngest.status, 200)
 })
 
 check('快照已落盘', () => {

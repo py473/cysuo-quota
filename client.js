@@ -51,7 +51,7 @@
     );
   }
 
-  var API_BASE = "/plugins/cysuo-quota/api";
+  var API_BASE = "/cysuo-quota/api";
   function isRecord(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
   }

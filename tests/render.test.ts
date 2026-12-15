@@ -127,11 +127,11 @@ function renderStrip(wide: boolean, atMs: number): { text: string; tree: unknown
 }
 
 function setBalance(available: number | null): void {
-  routes.set('GET /plugins/cysuo-quota/api/state', () => ({
+  routes.set('GET /cysuo-quota/api/state', () => ({
     ok: true,
     state: { configured: available !== null, host: 'https://www.cysuo.com', intervalMs: 60000, hasSnapshot: false, cookieHint: available === null ? '' : '已保存（36 字符）' },
   }))
-  routes.set('GET /plugins/cysuo-quota/api/balance', () => (available === null
+  routes.set('GET /cysuo-quota/api/balance', () => (available === null
     ? { ok: false, code: 'not-configured', message: '尚未配置会话凭据' }
     : { ok: true, available, cash: available, gift: 0, pending: 0, debt: 0, arrears: false, currency: 'CNY', fetchedAt: new Date(PEAK_MS).toISOString() }))
 }
@@ -211,7 +211,7 @@ test('rail form renders a button that opens the panel', () => {
 })
 
 test('failure state keeps the badge and replaces the amount', async () => {
-  routes.set('GET /plugins/cysuo-quota/api/balance', () => ({ ok: false, code: 'unauthorized', message: '上游拒绝（HTTP 401）' }))
+  routes.set('GET /cysuo-quota/api/balance', () => ({ ok: false, code: 'unauthorized', message: '上游拒绝（HTTP 401）' }))
   const before = renderStrip(true, PEAK_MS)
   assert.ok(before.text.includes('高峰'))
   const storeModule = await import('../src/data/quota-store.ts')

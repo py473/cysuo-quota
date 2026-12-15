@@ -4,7 +4,8 @@
 
 [![gate](https://github.com/py473/cysuo-quota/actions/workflows/gate.yml/badge.svg)](https://github.com/py473/cysuo-quota/actions/workflows/gate.yml)
 ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-10b981)
-![node](https://img.shields.io/badge/node-%E2%89%A522-3b82f6)
+![node](https://img.shields.io/badge/node-%E2%89%A524.22.3-3b82f6)
+![dsh](https://img.shields.io/badge/dsh-0.3.0--rc.2-0ea5e9)
 ![license](https://img.shields.io/badge/license-MIT-8b5cf6)
 
 ![侧栏余额条](docs/screenshots/strip-peak.png)
@@ -116,6 +117,8 @@ Cookie: <网页会话>
 | POST | `/api/config` | 保存 `cookie` / `host` / `intervalMs` |
 | GET | `/api/ingest?d=<base64>` | 书签推送余额，返回自关闭回执 |
 
+路由以 `kind: 'prefix'` 注册在 `/plugins/cysuo-quota` 下，并显式声明 `auth: 'anonymous'`：DSH 0.3.0-rc.2 起 `webServer.register` 默认 `auth: 'required'`，而本插件的处理函数本身不持有任何凭据（只代发本机保存的会话 Cookie），页面侧是同源 `fetch`、书签侧是顶层导航，两者都不带 DSH 的 Peer 凭据。匿名注册等于 0.3.0 之前的公开默认值，loopback 监听与 Connection 来源校验仍然生效。
+
 ## 代码架构
 
 ```
@@ -214,6 +217,15 @@ https://py473.github.io/cysuo-quota/marketplace/index.json
 | `dev` | 日常开发分支，直接提交推送；功能完成后开 PR 到 `main` |
 
 安装、自动更新与市场索引都以 `main` 为准；维护者流程见 [docs/PUBLISHING.md](docs/PUBLISHING.md)。
+
+## 版本兼容
+
+| 插件 | DeepSeek Harness | 说明 |
+|:--|:--|:--|
+| 1.2.0 | `^0.3.0-rc.2` | 适配 0.3.0 的 `webServer` 路由默认鉴权；`engines.dsh` 以运行版本为下界 |
+| 1.1.0 | `>=0.2.1 <0.3.0-0` | 0.3.0 发布后被拒绝加载（`incompatible-version`） |
+
+`engines.dsh` 一旦存在就单独决定兼容性判定，DSH peer 依赖不再参与；范围按下界取当前运行版本（含预发布后缀），因此 `^0.3.0-rc.2` 接受 `0.3.0-rc.2`、`0.3.0` 与 `0.3.x`，不跨到 `0.4.0`。
 
 ## 已知边界
 

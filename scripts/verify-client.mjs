@@ -170,14 +170,14 @@ check('余额条宽形态渲染 data-cysuo-strip，窄形态渲染按钮', () =>
   assert.deepEqual(selected, ['cysuo-quota'])
 })
 
-routes.set('GET /plugins/cysuo-quota/api/state', () => ({
+routes.set('GET /cysuo-quota/api/state', () => ({
   ok: true,
   state: {
     configured: true, host: 'https://www.cysuo.com', intervalMs: 60000,
     hasSnapshot: false, cookieHint: '已保存（36 字符）',
   },
 }))
-routes.set('GET /plugins/cysuo-quota/api/balance', () => ({
+routes.set('GET /cysuo-quota/api/balance', () => ({
   ok: true, available: 128.4567, cash: 100, gift: 28.4567, pending: 3.2,
   debt: 0, arrears: false, currency: 'CNY', fetchedAt: '2026-12-06T01:04:07.000Z',
 }))
@@ -226,8 +226,8 @@ const secondText = collectText(renderOnce(Panel)).join(' ')
 
 check('触发一次 /state 与 /balance 请求', () => {
   const urls = calls.map((c) => c.url)
-  assert.ok(urls.includes('/plugins/cysuo-quota/api/state'), '没请求 state')
-  assert.ok(urls.includes('/plugins/cysuo-quota/api/balance'), '没请求 balance')
+  assert.ok(urls.includes('/cysuo-quota/api/state'), '没请求 state')
+  assert.ok(urls.includes('/cysuo-quota/api/balance'), '没请求 balance')
 })
 
 check('取数后显示格式化金额 ¥128.46', () => {
@@ -276,6 +276,13 @@ check('客户端不再提交 apiKey / csrf 字段', () => {
   assert.ok(!/apiKey/.test(src), '仍残留 apiKey')
   assert.ok(!/\bcsrf\s*:/.test(src), '仍把 csrf 当作字段提交')
   assert.ok(!/draft\.csrf/.test(src), '仍在读写 draft.csrf')
+})
+
+check('客户端 API 基址不落在 /plugins/<pkg> 下（避免遮蔽客户端产物）', () => {
+  assert.ok(src.includes('"/cysuo-quota/api"'), 'API 基址不是 /cysuo-quota/api')
+  assert.ok(!src.includes('"/plugins/cysuo-quota/api"'), '仍在用会遮蔽产物的旧基址')
+  const ingestHits = src.match(/\/plugins\/cysuo-quota\/api\/ingest/g) ?? []
+  assert.ok(ingestHits.length > 0, '书签仍应指向兼容 ingest 路由')
 })
 
 check('产物不含任何注释', () => {
