@@ -6,7 +6,11 @@ import { systemClock } from '../data/clock.ts'
 
 export const NS = 'cysuo-quota'
 
-export const ROUTE_PREFIX = `/plugins/${NS}`
+export const ROUTE_PREFIX = `/${NS}`
+
+export const INGEST_PATH = `${ROUTE_PREFIX}/api/ingest`
+
+export const LEGACY_INGEST_PATH = `/plugins/${NS}/api/ingest`
 
 const DEFAULT_HOST = 'https://www.cysuo.com'
 
@@ -437,9 +441,10 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise
 }
 
 interface WebServerRoute {
-  readonly kind: 'prefix'
+  readonly kind: 'exact' | 'prefix'
   readonly path: string
   readonly handler: (req: IncomingMessage, res: ServerResponse) => void
+  readonly auth?: 'anonymous' | 'required' | 'deny'
 }
 
 interface WebServerApi {
@@ -460,8 +465,28 @@ export const name = NS
 export function apply(ctx: HostContext): void {
   ctx.inject(['webServer'], (webCtx) => {
     webCtx.effect(
-      () => webCtx.webServer.register({ kind: 'prefix', path: ROUTE_PREFIX, handler: (req, res): void => { void handleRequest(req, res) } }),
+      () => webCtx.webServer.register({
+        kind: 'prefix',
+        path: ROUTE_PREFIX,
+        handler: (req, res): void => { void handleRequest(req, res) },
+        auth: 'anonymous',
+      }),
       `${NS}: balance proxy routes`,
+    )
+    webCtx.effect(
+      () => webCtx.webServer.register({
+        kind: 'exact',
+        path: LEGACY_INGEST_PATH,
+        handler: (req, res): void => {
+          if ((req.method ?? 'GET').toUpperCase() !== 'GET') {
+            sendJson(res, 404, { ok: false, code: 'not-found', message: '书签同步只接受 GET' })
+            return
+          }
+          handleIngest(res, new URL(req.url ?? '/', 'http://localhost').searchParams.get('d') ?? '')
+        },
+        auth: 'anonymous',
+      }),
+      `${NS}: legacy bookmark ingest route`,
     )
   })
 }

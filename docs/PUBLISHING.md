@@ -98,6 +98,16 @@ git tag -a v1.2.0 -m "cysuo-quota 1.2.0"
 git push origin v1.2.0
 ```
 
+### DSH 升级后必须同步 `engines.dsh`
+
+`engines.dsh` 存在时单独决定兼容性，DSH 的 peer 依赖不再参与判定。范围下界一律写成**当前运行的 DSH 版本**，预发布后缀照抄：
+
+```json
+{ "engines": { "dsh": "^0.3.0-rc.2" } }
+```
+
+运行版本可从 `cordis_inspect`（`platform: host`、`provider: Runtime`、`method: getVersion`）或启动器版本号读取。忘记改这一条，DSH 升级后插件行会被判为 `incompatible-version` 并静默停用；用版本豁免绕过去是风险接受，不是修复。
+
 ## 市场索引
 
 索引只认 `main` 的提交，所以在 `main` 上生成：

@@ -1,6 +1,6 @@
 {
   "name": "cysuo-quota",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "DSH 插件：在左侧栏登录账号上方显示词元所（cysuo.com）余额，并按北京时间标注高峰 / 低谷时段",
   "license": "MIT",
   "author": "cysuo-quota contributors",
@@ -26,8 +26,8 @@
   ],
   "icon": "./icon.svg",
   "engines": {
-    "node": ">=22",
-    "dsh": ">=0.2.1 <0.3.0-0"
+    "node": ">=24.22.3",
+    "dsh": "^0.3.0-rc.2"
   },
   "main": "./index.js",
   "exports": {
@@ -63,7 +63,7 @@
     "manifestVersion": 1,
     "id": "cysuo-quota",
     "name": "词元所额度",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "permissions": "宿主侧代理请求 www.cysuo.com 余额接口；凭据仅保存在本机 DSH_HOME",
     "bundle": {
       "patch": "./cordis.patch.yml"

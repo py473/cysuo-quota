@@ -1,4 +1,4 @@
-export const API_BASE = '/plugins/cysuo-quota/api'
+export const API_BASE = '/cysuo-quota/api'
 
 export interface JsonResponse {
   readonly status: number

@@ -47,15 +47,15 @@
       },
       "versions": [
         {
-          "version": "1.1.0",
-          "publishTimestamp": 1797139903,
+          "version": "1.2.0",
+          "publishTimestamp": 1797312965,
           "source": {
             "type": "git",
             "url": "https://github.com/py473/cysuo-quota",
-            "commit": "3f065222271e4a95caee958dc59ca54548434cd3"
+            "commit": "28bb8897a55fa13c116d906137cbdaa76b4b815b"
           },
           "engines": {
-            "dsh": ">=0.2.1 <0.3.0-0"
+            "dsh": "^0.3.0-rc.2"
           }
         }
       ]

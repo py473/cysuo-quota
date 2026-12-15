@@ -11,7 +11,9 @@ var systemClock = {
 };
 
 var NS = "cysuo-quota";
-var ROUTE_PREFIX = `/plugins/${NS}`;
+var ROUTE_PREFIX = `/${NS}`;
+var INGEST_PATH = `${ROUTE_PREFIX}/api/ingest`;
+var LEGACY_INGEST_PATH = `/plugins/${NS}/api/ingest`;
 var DEFAULT_HOST = "https://www.cysuo.com";
 var BALANCE_PATH = "/kog/v1/te/wallet/account/balance";
 var MIN_INTERVAL_MS = 15e3;
@@ -358,14 +360,36 @@ var name = NS;
 function apply(ctx) {
   ctx.inject(["webServer"], (webCtx) => {
     webCtx.effect(
-      () => webCtx.webServer.register({ kind: "prefix", path: ROUTE_PREFIX, handler: (req, res) => {
-        void handleRequest(req, res);
-      } }),
+      () => webCtx.webServer.register({
+        kind: "prefix",
+        path: ROUTE_PREFIX,
+        handler: (req, res) => {
+          void handleRequest(req, res);
+        },
+        auth: "anonymous"
+      }),
       `${NS}: balance proxy routes`
+    );
+    webCtx.effect(
+      () => webCtx.webServer.register({
+        kind: "exact",
+        path: LEGACY_INGEST_PATH,
+        handler: (req, res) => {
+          if ((req.method ?? "GET").toUpperCase() !== "GET") {
+            sendJson(res, 404, { ok: false, code: "not-found", message: "书签同步只接受 GET" });
+            return;
+          }
+          handleIngest(res, new URL(req.url ?? "/", "http://localhost").searchParams.get("d") ?? "");
+        },
+        auth: "anonymous"
+      }),
+      `${NS}: legacy bookmark ingest route`
     );
   });
 }
 export {
+  INGEST_PATH,
+  LEGACY_INGEST_PATH,
   NS,
   ROUTE_PREFIX,
   apply,
